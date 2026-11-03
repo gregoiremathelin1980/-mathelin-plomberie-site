@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { Phone, Send, MapPin } from "lucide-react";
 import { useSettings, usePhoneRaw } from "@/contexts/SettingsContext";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+/** Clé hCaptcha partagée fournie par Web3Forms pour le plan gratuit (docs.web3forms.com). */
+const WEB3FORMS_HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 
 const CONTACT_SUBJECTS = [
   { value: "devis", label: "Demande de devis" },
@@ -27,6 +30,8 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
   const [sending, setSending] = useState(false);
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef<HCaptcha>(null);
   const settings = useSettings();
   const phoneRaw = usePhoneRaw();
   const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
@@ -37,17 +42,31 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
       setError("Formulaire non configuré. Contactez le propriétaire du site.");
       return;
     }
+    // Honeypot : champ invisible, rempli uniquement par les robots → on n'envoie rien.
+    if (e.currentTarget.querySelector<HTMLInputElement>('input[name="botcheck"]')?.checked) {
+      return;
+    }
+    // `required` laisse passer des champs ne contenant que des espaces.
+    if (!name.trim() || !email.trim() || !phone.trim() || !message.trim()) {
+      setError("Merci de remplir le nom, l'email, le téléphone et le message.");
+      return;
+    }
+    if (!captchaToken) {
+      setError("Merci de cocher la case « Je suis un humain ».");
+      return;
+    }
     setError(null);
     setSending(true);
     try {
       const formData = new FormData();
       formData.set("access_key", accessKey);
       formData.set("subject", subject);
-      formData.set("name", name);
-      formData.set("email", email);
-      formData.set("phone", phone);
+      formData.set("name", name.trim());
+      formData.set("email", email.trim());
+      formData.set("phone", phone.trim());
       if (commune.trim()) formData.set("commune", commune.trim());
-      formData.set("message", message);
+      formData.set("message", message.trim());
+      formData.set("h-captcha-response", captchaToken);
       const res = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
         body: formData,
@@ -67,6 +86,9 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
     } catch {
       setError("Erreur réseau. Réessayez ou appelez-nous.");
     } finally {
+      // Un jeton hCaptcha ne sert qu'une fois.
+      captchaRef.current?.resetCaptcha();
+      setCaptchaToken("");
       setSending(false);
     }
   }
@@ -120,6 +142,15 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
             onSubmit={handleSubmit}
             data-form-type="contact"
           >
+            <input
+              type="checkbox"
+              name="botcheck"
+              className="hidden"
+              style={{ display: "none" }}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
             <div>
               <label htmlFor="contact-subject" className="block text-sm font-medium text-gray-700">
                 Objet de la demande
@@ -213,6 +244,14 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
                 required
               />
             </div>
+            <HCaptcha
+              ref={captchaRef}
+              sitekey={WEB3FORMS_HCAPTCHA_SITEKEY}
+              reCaptchaCompat={false}
+              languageOverride="fr"
+              onVerify={(token) => setCaptchaToken(token)}
+              onExpire={() => setCaptchaToken("")}
+            />
             {error && (
               <p className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
                 {error}
