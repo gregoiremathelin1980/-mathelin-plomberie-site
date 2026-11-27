@@ -224,7 +224,8 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
             .join(" | "),
           `(${parsed.error.issues.length} écart(s))`
         );
-        recordCircuitFailure();
+        // Pas de `recordCircuitFailure()` ici : l'échec est compté une seule fois, après la boucle.
+        // Compté deux fois, un seul écart de schéma atteignait le seuil et ouvrait le disjoncteur.
         throw new GeocomptaApiError(
           `GéoCompta schema ${path}: ${parsed.error.message}`,
           res.status,

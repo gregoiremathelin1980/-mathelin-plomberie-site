@@ -26,7 +26,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const api = await tryGetCachedGeocomptaConseil(slug);
+  const api = await tryGetCachedGeocomptaConseil(slug, {
+    hasLocalContent: getConseilBySlug(slug) != null,
+  });
   if (api) {
     const baseTitle =
       api.seoTitle ?? api.metaTitle ?? appendCity(api.title, api.city);
@@ -67,7 +69,9 @@ export default async function ConseilDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const api = await tryGetCachedGeocomptaConseil(slug);
+  const api = await tryGetCachedGeocomptaConseil(slug, {
+    hasLocalContent: getConseilBySlug(slug) != null,
+  });
 
   if (api) {
     const imageUrl = resolveConseilImage(slug, api.image);

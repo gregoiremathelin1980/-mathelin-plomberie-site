@@ -2,6 +2,7 @@
  * Cache Next (ISR) + fallback fichier pour les lectures GéoCompta.
  */
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { ZodError } from "zod";
 import {
@@ -127,33 +128,81 @@ export async function getCachedGeocomptaHomepage() {
   }
 }
 
-export async function tryGetCachedGeocomptaRealisation(slug: string): Promise<GeocomptaRealisationDetail | null> {
-  if (!isGeocomptaConfigured()) return null;
-  try {
-    return await unstable_cache(
-      async () => fetchGeocomptaRealisationBySlug(slug),
-      ["geocompta-realisation", slug],
-      { revalidate: 86400, tags: ["geocompta-realisations"] }
-    )();
-  } catch {
-    return null;
-  }
+/**
+ * Budget d'appels : GéoCompta limite `/api/public/*` à 60 requêtes par minute et par IP
+ * (au-delà : HTTP 429, qui ouvre le disjoncteur). Un build prérend ~40 conseils et réalisations
+ * locaux ; chacun interrogeait l'API 2 à 3 fois (generateMetadata + page, un échec n'étant pas
+ * mis en cache par `unstable_cache`) pour n'obtenir qu'un 404. Deux garde-fous ci-dessous :
+ * 1. `dedupe` : un seul appel par slug et par rendu ;
+ * 2. `hasLocalContent` : pas d'appel du tout quand le sitemap API ne liste pas le slug.
+ */
+const dedupe: <F extends (...args: never[]) => unknown>(fn: F) => F =
+  typeof cache === "function" ? cache : (fn) => fn;
+
+export type GeocomptaSlugLookupOptions = {
+  /**
+   * `true` si le site possède déjà ce contenu en fichier local. L'API n'est alors interrogée
+   * que si son sitemap liste le slug (contenu publié côté GéoCompta, prioritaire sur le fichier).
+   * Sans contenu local, l'API est toujours interrogée : un contenu tout juste publié reste trouvé
+   * même si le sitemap en cache (1 h) ne le liste pas encore.
+   */
+  hasLocalContent?: boolean;
+};
+
+/** `false` uniquement si le sitemap API a été lu et ne liste pas le slug ; `true` dans le doute. */
+async function mayExistInApi(kind: "conseils" | "realisations", slug: string): Promise<boolean> {
+  const data = await getCachedGeocomptaSitemapData();
+  if (!data) return true;
+  return data[kind].some((entry) => entry.slug === slug);
 }
 
-export async function tryGetCachedGeocomptaConseil(slug: string): Promise<GeocomptaConseilDetail | null> {
-  if (!isGeocomptaConfigured()) return null;
-  try {
-    return await unstable_cache(
-      async () => fetchGeocomptaConseilBySlug(slug),
-      ["geocompta-conseil", slug],
-      { revalidate: 86400, tags: ["geocompta-conseils"] }
-    )();
-  } catch {
-    return null;
+const loadRealisation = dedupe(
+  async (slug: string, hasLocalContent: boolean): Promise<GeocomptaRealisationDetail | null> => {
+    if (!isGeocomptaConfigured()) return null;
+    if (hasLocalContent && !(await mayExistInApi("realisations", slug))) return null;
+    try {
+      return await unstable_cache(
+        async () => fetchGeocomptaRealisationBySlug(slug),
+        ["geocompta-realisation", slug],
+        { revalidate: 86400, tags: ["geocompta-realisations"] }
+      )();
+    } catch {
+      return null;
+    }
   }
+);
+
+export async function tryGetCachedGeocomptaRealisation(
+  slug: string,
+  options?: GeocomptaSlugLookupOptions
+): Promise<GeocomptaRealisationDetail | null> {
+  return loadRealisation(slug, options?.hasLocalContent === true);
 }
 
-export async function tryGetCachedGeocomptaSeoPage(slug: string): Promise<GeocomptaSeoPage | null> {
+const loadConseil = dedupe(
+  async (slug: string, hasLocalContent: boolean): Promise<GeocomptaConseilDetail | null> => {
+    if (!isGeocomptaConfigured()) return null;
+    if (hasLocalContent && !(await mayExistInApi("conseils", slug))) return null;
+    try {
+      return await unstable_cache(
+        async () => fetchGeocomptaConseilBySlug(slug),
+        ["geocompta-conseil", slug],
+        { revalidate: 86400, tags: ["geocompta-conseils"] }
+      )();
+    } catch {
+      return null;
+    }
+  }
+);
+
+export async function tryGetCachedGeocomptaConseil(
+  slug: string,
+  options?: GeocomptaSlugLookupOptions
+): Promise<GeocomptaConseilDetail | null> {
+  return loadConseil(slug, options?.hasLocalContent === true);
+}
+
+const loadSeoPage = dedupe(async (slug: string): Promise<GeocomptaSeoPage | null> => {
   if (!isGeocomptaConfigured()) return null;
   try {
     return await unstable_cache(
@@ -164,6 +213,10 @@ export async function tryGetCachedGeocomptaSeoPage(slug: string): Promise<Geocom
   } catch {
     return null;
   }
+});
+
+export async function tryGetCachedGeocomptaSeoPage(slug: string): Promise<GeocomptaSeoPage | null> {
+  return loadSeoPage(slug);
 }
 
 /** Slugs pour /p/[slug] dérivés du sitemap API */

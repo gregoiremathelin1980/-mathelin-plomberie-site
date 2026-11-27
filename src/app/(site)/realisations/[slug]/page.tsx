@@ -33,7 +33,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const api = await tryGetCachedGeocomptaRealisation(slug);
+  const api = await tryGetCachedGeocomptaRealisation(slug, {
+    hasLocalContent: (getRealisationBySlugFromSiteData(slug) ?? getRealisationBySlug(slug)) != null,
+  });
   if (api) {
     const baseTitle = api.seoTitle ?? appendCity(api.title, api.city);
     return buildPageMetadata({
@@ -69,7 +71,9 @@ export default async function RealisationDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const api = await tryGetCachedGeocomptaRealisation(slug);
+  const api = await tryGetCachedGeocomptaRealisation(slug, {
+    hasLocalContent: (getRealisationBySlugFromSiteData(slug) ?? getRealisationBySlug(slug)) != null,
+  });
 
   if (api) {
     const resolvedImages = [
