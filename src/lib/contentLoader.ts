@@ -41,6 +41,15 @@ function sanitizeString(value: unknown, maxLength: number, keepLineBreaks = fals
 }
 
 /**
+ * Date YAML → chaîne triable : `YYYY-MM-DD` pour une date seule (YAML la place à minuit UTC),
+ * ISO complet si une heure était précisée.
+ */
+function frontmatterDateToString(value: Date): string {
+  const iso = value.toISOString();
+  return iso.endsWith("T00:00:00.000Z") ? iso.slice(0, 10) : iso;
+}
+
+/**
  * Valide le frontmatter (title recommandé, slug format).
  * Retourne une liste de warnings (ne bloque pas).
  */
@@ -96,6 +105,17 @@ export function loadMarkdown<T = Record<string, unknown>>(
   }
   if (data.slug != null && typeof data.slug === "string") {
     (data as Record<string, unknown>).slug = sanitizeString(data.slug, 200);
+  }
+
+  // Un `date: 2025-01-05` non quoté est lu par gray-matter (YAML) comme un objet `Date`, alors que
+  // tout le site attend une chaîne : les tris `String(date)` comparaient « Wed Jan 15 2025… »
+  // (donc par jour de la semaine) et le sitemap n'en tirait aucun `lastmod`.
+  for (const key of ["date", "updatedAt"] as const) {
+    const value = data[key];
+    if (value instanceof Date) {
+      if (Number.isFinite(value.getTime())) data[key] = frontmatterDateToString(value);
+      else delete data[key];
+    }
   }
 
   const sanitizedContent = sanitizeString(content, sanitizeContentMaxLength, true);

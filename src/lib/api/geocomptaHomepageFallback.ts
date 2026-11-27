@@ -7,6 +7,18 @@ import { getRealisations, getRandomConseils } from "@/lib/content";
 import { GeocomptaHomepageSchema, type GeocomptaHomepagePayload } from "@/lib/api/geocomptaSchemas";
 import { getRecentInterventions } from "@/lib/site-data";
 
+/**
+ * Le frontmatter `date: 2025-01-05` (non quoté) est lu par gray-matter comme un objet `Date`,
+ * alors que le schéma attend une chaîne : sans cette conversion, tout le repli était rejeté
+ * (« Expected string, received date ») et l'accueil tombait en contenu minimal.
+ */
+function toDateString(value: unknown): string | undefined {
+  if (value instanceof Date) {
+    return Number.isFinite(value.getTime()) ? value.toISOString().slice(0, 10) : undefined;
+  }
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
 export function buildHomepagePayloadFromFiles(): GeocomptaHomepagePayload {
   const rawRealisations = getRealisations();
   const featuredRealisations = rawRealisations.slice(0, 12).map((r) => ({
@@ -25,7 +37,7 @@ export function buildHomepagePayloadFromFiles(): GeocomptaHomepagePayload {
     excerpt: c.excerpt,
     category: c.category,
     city: c.city,
-    date: c.date,
+    date: toDateString(c.date),
     image: null as string | null,
   }));
 
