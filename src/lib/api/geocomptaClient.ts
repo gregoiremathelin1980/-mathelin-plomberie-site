@@ -218,6 +218,10 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
       return parsed.data as z.output<S>;
     } catch (e) {
       lastErr = e;
+      // 404 = GéoCompta a répondu (contenu absent côté API, ex. réalisation servie par les
+      // fichiers locaux) : ni nouvelle tentative, ni panne comptée par le disjoncteur.
+      // Sinon deux 404 pendant le build coupaient tous les appels suivants pendant 120 s.
+      if (e instanceof GeocomptaApiError && e.status === 404) throw e;
       if (attempt < maxAttempts - 1) {
         await sleep(300 * (attempt + 1));
         continue;
