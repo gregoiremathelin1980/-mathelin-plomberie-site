@@ -3,6 +3,7 @@
  */
 
 import { unstable_cache } from "next/cache";
+import { ZodError } from "zod";
 import {
   fetchGeocomptaConseilBySlug,
   fetchGeocomptaHomepage,
@@ -22,6 +23,21 @@ import type {
   GeocomptaSitemapData,
 } from "@/lib/api/geocomptaSchemas";
 import type { ReviewEntry } from "@/lib/site-data";
+
+/**
+ * Résumé court d'une erreur pour le journal : les écarts Zod (format changé côté API) sont
+ * levés après `geocomptaGetJson` et n'y sont donc pas journalisés.
+ */
+function describeError(e: unknown): string {
+  if (e instanceof ZodError) {
+    const shown = e.issues
+      .slice(0, 3)
+      .map((i) => `${i.path.join(".") || "(racine)"}: ${i.message}`)
+      .join(" | ");
+    return `format inattendu — ${shown} (${e.issues.length} écart(s))`;
+  }
+  return (e instanceof Error ? e.message : String(e)).slice(0, 200);
+}
 
 const DEFAULT_REVIEWS_CACHE_SECONDS = 900;
 const DEFAULT_HOME_REVALIDATE_SECONDS = 1800;
@@ -161,7 +177,8 @@ export async function getCachedGeocomptaRealisationSlugs(): Promise<string[]> {
       { revalidate: 3600, tags: ["geocompta-realisations"] }
     )();
     return list.map((r) => r.slug).filter(Boolean);
-  } catch {
+  } catch (e) {
+    console.warn("[geocompta] liste des réalisations API ignorée (repli : aucun slug API) :", describeError(e));
     return [];
   }
 }
@@ -175,7 +192,8 @@ export async function getCachedGeocomptaSitemapData(): Promise<GeocomptaSitemapD
       ["geocompta-sitemap-data-v2"],
       { revalidate: 3600, tags: ["geocompta-sitemap"] }
     )();
-  } catch {
+  } catch (e) {
+    console.warn("[geocompta] sitemap API ignoré (repli : aucune donnée API) :", describeError(e));
     return null;
   }
 }

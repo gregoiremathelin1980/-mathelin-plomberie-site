@@ -161,6 +161,12 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
   options?: { timeoutMs?: number; maxAttempts?: number }
 ): Promise<z.output<S>> {
   if (isCircuitBreakerOpen()) {
+    console.warn(
+      "[geocompta] appel ignoré (circuit-breaker ouvert, encore",
+      Math.ceil((circuitOpenUntil - Date.now()) / 1000),
+      "s) :",
+      path
+    );
     throw new GeocomptaApiError("circuit-breaker ouvert — appel GéoCompta ignoré", undefined);
   }
 
@@ -195,7 +201,8 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
             "[geocompta] HTTP 404 — route non exposée côté GéoCompta (ne pas la créer dans le vitrine) :",
             path
           );
-        } else if (res.status >= 500) {
+        } else {
+          // Tous les autres statuts (5xx, mais aussi 400, 403, 429…) : aucun échec HTTP muet.
           console.warn("[geocompta] HTTP", res.status, path);
         }
         throw new GeocomptaApiError(
@@ -207,6 +214,16 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
       const json: unknown = await res.json();
       const parsed = schema.safeParse(json);
       if (!parsed.success) {
+        console.warn(
+          "[geocompta] réponse non conforme au schéma :",
+          path,
+          "—",
+          parsed.error.issues
+            .slice(0, 3)
+            .map((i) => `${i.path.join(".") || "(racine)"}: ${i.message}`)
+            .join(" | "),
+          `(${parsed.error.issues.length} écart(s))`
+        );
         recordCircuitFailure();
         throw new GeocomptaApiError(
           `GéoCompta schema ${path}: ${parsed.error.message}`,
@@ -222,6 +239,29 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
       // fichiers locaux) : ni nouvelle tentative, ni panne comptée par le disjoncteur.
       // Sinon deux 404 pendant le build coupaient tous les appels suivants pendant 120 s.
       if (e instanceof GeocomptaApiError && e.status === 404) throw e;
+      // Les GeocomptaApiError (HTTP, schéma) sont déjà journalisées plus haut. Reste ici :
+      // timeout, panne réseau (DNS, connexion refusée, TLS) et corps JSON illisible.
+      if (!(e instanceof GeocomptaApiError)) {
+        const tentative = `tentative ${attempt + 1}/${maxAttempts}`;
+        const name = e instanceof Error ? e.name : typeof e;
+        if (name === "AbortError" || name === "TimeoutError") {
+          console.warn("[geocompta] timeout ou annulation après", timeoutMs, "ms :", url, `(${tentative})`);
+        } else {
+          const cause = e instanceof Error ? (e as { cause?: unknown }).cause : undefined;
+          // `fetch failed` ne dit rien : le motif réel (ENOTFOUND, ECONNREFUSED…) est dans `cause`.
+          const c = cause && typeof cause === "object" ? (cause as { code?: unknown; message?: unknown }) : undefined;
+          const code = c?.code != null ? String(c.code) : typeof c?.message === "string" ? c.message : undefined;
+          console.warn(
+            "[geocompta] échec réseau ou JSON illisible :",
+            path,
+            "—",
+            name,
+            e instanceof Error ? e.message : String(e),
+            code ? `[${code}]` : "",
+            `(${tentative})`
+          );
+        }
+      }
       if (attempt < maxAttempts - 1) {
         await sleep(300 * (attempt + 1));
         continue;
@@ -233,9 +273,6 @@ export async function geocomptaGetJson<S extends z.ZodTypeAny>(
 
   if (lastErr instanceof GeocomptaApiError) throw lastErr;
   if (lastErr instanceof Error) {
-    if (lastErr.name === "AbortError" || lastErr.name === "TimeoutError") {
-      console.warn("[geocompta] timeout ou annulation après", timeoutMs, "ms :", url);
-    }
     throw new GeocomptaApiError(lastErr.message, undefined, lastErr);
   }
   throw new GeocomptaApiError("GéoCompta: requête échouée", undefined, lastErr);
