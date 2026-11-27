@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Phone, FileText, Zap, User, FileCheck } from "lucide-react";
-import { usePhoneRaw } from "@/contexts/SettingsContext";
+import { useSettings, usePhoneRaw } from "@/contexts/SettingsContext";
 
 const TRUST_ITEMS = [
   { icon: User, label: "Artisan local" },
@@ -28,6 +28,7 @@ const HERO_PHOTOS = [
 
 export default function Hero() {
   const phoneRaw = usePhoneRaw();
+  const settings = useSettings();
 
   return (
     <section className="relative overflow-hidden bg-[#fafcfe]">
@@ -38,6 +39,7 @@ export default function Hero() {
         fill
         className="object-cover opacity-[0.05] mix-blend-luminosity"
         sizes="100vw"
+        priority
         aria-hidden="true"
       />
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-20">
@@ -58,17 +60,17 @@ export default function Hero() {
             </span>
           </p>
 
-          <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
             <a
               href={`tel:${phoneRaw}`}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-4 text-lg font-semibold text-white shadow-md transition hover:bg-accent sm:w-auto sm:min-w-[220px]"
+              className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 py-4 text-lg font-semibold text-white shadow-md transition hover:bg-accent sm:w-auto sm:min-w-[220px]"
             >
               <Phone className="h-5 w-5" />
-              Appeler maintenant
+              Appeler le {settings.phone}
             </a>
             <Link
               href="/devis"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary/40 bg-white px-6 py-3 text-base font-semibold text-slate-700 transition hover:border-primary hover:bg-primary/5 sm:w-auto"
+              className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border-2 border-primary/40 bg-white px-6 py-3 text-base font-semibold text-slate-700 transition hover:border-primary hover:bg-primary/5 sm:w-auto"
             >
               <FileText className="h-5 w-5" />
               Demander un devis

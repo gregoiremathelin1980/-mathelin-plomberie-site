@@ -67,7 +67,8 @@ export default function Header() {
             className="ml-2 flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary"
           >
             <Phone className="h-4 w-4" />
-            Appeler
+            <span className="xl:hidden">Appeler</span>
+            <span className="hidden whitespace-nowrap xl:inline">{settings.phone}</span>
           </a>
         </nav>
 
@@ -102,7 +103,7 @@ export default function Header() {
               onClick={() => setMobileOpen(false)}
             >
               <Phone className="h-5 w-5" aria-hidden />
-              Appeler
+              Appeler le {settings.phone}
             </a>
           </div>
         </div>

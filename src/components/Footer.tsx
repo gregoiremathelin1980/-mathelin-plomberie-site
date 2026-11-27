@@ -25,7 +25,7 @@ export default function Footer() {
   const phoneRaw = usePhoneRaw();
 
   return (
-    <footer className="bg-primary text-white">
+    <footer className="bg-slate-800 text-white">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div>
@@ -40,7 +40,7 @@ export default function Footer() {
             </p>
             <a
               href={`tel:${phoneRaw}`}
-              className="mt-3 inline-block text-lg font-semibold text-accent transition hover:text-primary-light"
+              className="mt-3 inline-block text-lg font-bold text-white transition hover:text-primary-light"
             >
               {settings.phone}
             </a>
@@ -68,7 +68,7 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-white/70">
+            <p className="mt-3 text-xs text-white/80">
               Pérouges, Lagnieu, Saint-Vulbas, Villieu, Rignieux-le-Franc, Béligneux, Château-Gaillard, Pont-d&apos;Ain
             </p>
           </div>
@@ -93,16 +93,10 @@ export default function Footer() {
             <p className="mt-3 text-sm text-white/90">
               Intervention rapide, selon le degré d&apos;urgence
             </p>
-            <a
-              href={`tel:${phoneRaw}`}
-              className="mt-2 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-accent/90"
-            >
-              Appeler {settings.phone}
-            </a>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-blue-800 pt-8 text-center text-sm text-white/85">
+        <div className="mt-10 border-t border-white/15 pt-8 text-center text-sm text-white/90">
           <p>© {currentYear} {settings.company}. Tous droits réservés.</p>
           <nav
             className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white/80"

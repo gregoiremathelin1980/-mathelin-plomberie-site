@@ -32,6 +32,10 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState("");
   const captchaRef = useRef<HCaptcha>(null);
+  // hCaptcha (~1,6 Mo de scripts) n'est monté qu'à la première interaction avec le
+  // formulaire, pour ne pas ralentir le chargement des pages où personne n'écrit.
+  const [captchaActive, setCaptchaActive] = useState(false);
+  const activateCaptcha = () => setCaptchaActive(true);
   const settings = useSettings();
   const phoneRaw = usePhoneRaw();
   const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
@@ -52,6 +56,8 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
       return;
     }
     if (!captchaToken) {
+      // Filet de sécurité : si la case n'était pas encore affichée, on l'affiche.
+      activateCaptcha();
       setError("Merci de cocher la case « Je suis un humain ».");
       return;
     }
@@ -140,6 +146,9 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
             method="post"
             className="flex-1 space-y-4"
             onSubmit={handleSubmit}
+            onFocusCapture={activateCaptcha}
+            onPointerDownCapture={activateCaptcha}
+            onChangeCapture={activateCaptcha}
             data-form-type="contact"
           >
             <input
@@ -244,14 +253,19 @@ export default function ContactForm({ headingLevel = "h2" }: ContactFormProps) {
                 required
               />
             </div>
-            <HCaptcha
-              ref={captchaRef}
-              sitekey={WEB3FORMS_HCAPTCHA_SITEKEY}
-              reCaptchaCompat={false}
-              languageOverride="fr"
-              onVerify={(token) => setCaptchaToken(token)}
-              onExpire={() => setCaptchaToken("")}
-            />
+            {/* Hauteur réservée (case hCaptcha = 78 px) : pas de saut de mise en page. */}
+            <div className="min-h-[78px]">
+              {captchaActive && (
+                <HCaptcha
+                  ref={captchaRef}
+                  sitekey={WEB3FORMS_HCAPTCHA_SITEKEY}
+                  reCaptchaCompat={false}
+                  languageOverride="fr"
+                  onVerify={(token) => setCaptchaToken(token)}
+                  onExpire={() => setCaptchaToken("")}
+                />
+              )}
+            </div>
             {error && (
               <p className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800" role="alert">
                 {error}
