@@ -24,6 +24,8 @@ interface ServiceTemplateProps {
   recentInterventions?: RecentInterventionEntry[];
   /** Travaux de rénovation énergétique : bandeau France Rénov' obligatoire */
   showFranceRenov?: boolean;
+  /** Liens vers les pages locales liées à ce service (urgences par commune, pages communes). */
+  localLinks?: { href: string; label: string }[];
   children?: React.ReactNode;
 }
 
@@ -40,6 +42,7 @@ export default function ServiceTemplate({
   phone,
   recentInterventions = [],
   showFranceRenov = false,
+  localLinks = [],
   children,
 }: ServiceTemplateProps) {
   return (
@@ -133,6 +136,17 @@ export default function ServiceTemplate({
           <p className="mt-2 text-gray-text">
             Nous intervenons à : {cities.join(", ")}.
           </p>
+          {localLinks.length > 0 && (
+            <ul className="mt-4 space-y-2">
+              {localLinks.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="font-medium text-primary hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         {/* Preuve locale (interventions récentes autour de vous) */}

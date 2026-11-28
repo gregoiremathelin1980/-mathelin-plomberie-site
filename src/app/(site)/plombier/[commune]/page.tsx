@@ -169,6 +169,11 @@ export default async function PlombierCommunePage({ params }: { params: Promise<
               <div className="rounded-lg border p-4">
                 <h3 className="font-semibold text-gray-900">WC &amp; canalisation bouchés</h3>
                 <p className="mt-1 text-sm text-gray-text">Débouchage mécanique ou hydrocurage. Évier, douche, WC, canalisation principale.</p>
+                <p className="mt-2 text-sm">
+                  <Link href="/services/debouchage-canalisation" className="font-medium text-primary underline-offset-2 hover:underline">
+                    Débouchage de canalisation
+                  </Link>
+                </p>
               </div>
               <div className="rounded-lg border p-4">
                 <h3 className="font-semibold text-gray-900">Chauffe-eau en panne</h3>

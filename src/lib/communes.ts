@@ -55,6 +55,16 @@ export function getCommuneBySlug(slug: string): Commune | undefined {
   return COMMUNES.find((c) => c.slug === slug);
 }
 
+/**
+ * Commune d'une page /urgence/[slug] : le dernier segment du slug (« lagnieu », « amberieu »)
+ * est comparé au début du slug de la commune. Aucune page commune pour Meximieux → undefined.
+ */
+export function getCommuneForUrgenceSlug(urgenceSlug: string): Commune | undefined {
+  const suffix = urgenceSlug.split("-").pop();
+  if (!suffix) return undefined;
+  return COMMUNES.find((c) => c.slug === suffix || c.slug.startsWith(`${suffix}-`));
+}
+
 function normalizeCity(s: string): string {
   return s
     .normalize("NFD")

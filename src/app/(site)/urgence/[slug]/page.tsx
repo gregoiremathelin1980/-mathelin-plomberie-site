@@ -10,6 +10,22 @@ import RelatedLocalLinks from "@/components/RelatedLocalLinks";
 import { URGENCE_PAGES } from "@/lib/urgence-pages-data";
 import { phoneToTelHref } from "@/lib/satelliteLandings";
 import { MAIN_SITE_URL } from "@/lib/config";
+import { getCommuneForUrgenceSlug } from "@/lib/communes";
+import { getConseilBySlug, getServiceContent } from "@/lib/content";
+
+/** Liens internes vers la page commune et, pour un WC bouché, vers le service et le conseil correspondants. */
+function getVoirAussi(slug: string): { href: string; label: string }[] {
+  const links: { href: string; label: string }[] = [];
+  const commune = getCommuneForUrgenceSlug(slug);
+  if (commune) links.push({ href: `/plombier/${commune.slug}`, label: `Plombier à ${commune.name}` });
+  if (slug.startsWith("wc-bouche-")) {
+    const service = getServiceContent("debouchage-canalisation");
+    if (service) links.push({ href: `/services/${service.slug}`, label: service.title });
+    const conseil = getConseilBySlug("toilettes-bouchees");
+    if (conseil) links.push({ href: `/conseils/${conseil.slug}`, label: conseil.title });
+  }
+  return links;
+}
 
 const MEXIMIEUX_URL = "https://www.plombier-meximieux.fr";
 const AMBERIEU_URL = "https://www.plombier-amberieu.fr";
@@ -68,6 +84,7 @@ export default async function UrgencePage({
   const telHref = phoneToTelHref(settings.phone);
 
   const related = getRelatedLinks(slug);
+  const voirAussi = getVoirAussi(slug);
 
   return (
     <>
@@ -145,6 +162,21 @@ export default async function UrgencePage({
               ))}
             </dl>
           </section>
+
+          {voirAussi.length > 0 ? (
+            <section>
+              <h2 className="text-lg font-semibold text-primary">À voir aussi</h2>
+              <ul className="mt-3 space-y-2">
+                {voirAussi.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="font-medium text-primary underline-offset-2 hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <div className="text-center">
             <p className="mb-4 text-sm text-gray-text">

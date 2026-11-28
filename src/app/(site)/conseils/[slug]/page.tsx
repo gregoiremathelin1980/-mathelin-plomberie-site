@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getConseilBySlug, getConseils } from "@/lib/content";
+import Link from "next/link";
+import { getConseilBySlug, getConseils, getServiceContent } from "@/lib/content";
 import { getRecentInterventions } from "@/lib/site-data";
 import { resolveConseilImage } from "@/lib/conseilsMerged";
 import { getAdviceImageAlt } from "@/lib/getAdviceImage";
@@ -11,6 +12,21 @@ import { buildPageMetadata, appendCity } from "@/lib/seo/metaBuilder";
 import { isConseilIndexable } from "@/lib/seo/conseilsIndexPolicy";
 
 export const revalidate = 86400;
+
+/** Conseils de la catégorie listée par le service débouchage (`conseilCategories`) : lien retour vers ce service. */
+function ServiceLinks({ slug }: { slug: string }) {
+  const category = getConseilBySlug(slug)?.category;
+  const service = getServiceContent("debouchage-canalisation");
+  if (!category || !service || !(service.conseilCategories ?? []).includes(category)) return null;
+  return (
+    <p className="mt-8 leading-relaxed text-gray-text">
+      Service concerné&nbsp;:{" "}
+      <Link href={`/services/${service.slug}`} className="font-medium text-primary underline-offset-2 hover:underline">
+        {service.title}
+      </Link>
+    </p>
+  );
+}
 
 export async function generateStaticParams() {
   const fromFiles = getConseils().map((c) => c.slug);
@@ -90,6 +106,7 @@ export default async function ConseilDetailPage({
           recentInterventions={recentInterventions}
         >
           {renderPublicSeoContent(api.content)}
+          <ServiceLinks slug={slug} />
         </ArticleTemplate>
         <div className="px-4 pb-16 sm:px-6">
           <div className="mx-auto max-w-3xl">
@@ -122,6 +139,7 @@ export default async function ConseilDetailPage({
       recentInterventions={recentInterventions}
     >
       {conseil.content ? renderConseilMarkdown(conseil.content) : null}
+      <ServiceLinks slug={slug} />
     </ArticleTemplate>
   );
 }

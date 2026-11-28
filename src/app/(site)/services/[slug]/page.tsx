@@ -15,6 +15,19 @@ import FAQSchema from "@/components/FAQSchema";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import { buildPageMetadata } from "@/lib/seo/metaBuilder";
 import { FRANCE_RENOV_SERVICE_SLUGS } from "@/lib/franceRenov";
+import { URGENCE_PAGES } from "@/lib/urgence-pages-data";
+import { getCommuneForUrgenceSlug } from "@/lib/communes";
+
+/** Pages locales liées au débouchage : urgences « WC bouché » par commune + page commune quand elle existe. */
+function getDebouchageLocalLinks(): { href: string; label: string }[] {
+  const urgences = URGENCE_PAGES.filter((p) => p.slug.startsWith("wc-bouche-"));
+  const links = urgences.map((p) => ({ href: `/urgence/${p.slug}`, label: p.title }));
+  for (const p of urgences) {
+    const commune = getCommuneForUrgenceSlug(p.slug);
+    if (commune) links.push({ href: `/plombier/${commune.slug}`, label: `Plombier à ${commune.name}` });
+  }
+  return links;
+}
 
 export async function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }));
@@ -151,6 +164,7 @@ export default async function ServiceDetailPage({
         phone={settings.phone}
         recentInterventions={recentInterventions}
         showFranceRenov={FRANCE_RENOV_SERVICE_SLUGS.includes(slug)}
+        localLinks={slug === "debouchage-canalisation" ? getDebouchageLocalLinks() : []}
       />
     </>
   );
