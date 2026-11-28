@@ -230,7 +230,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
     metaDescription:
       "Chauffe-eau en panne à Ambérieu ? Diagnostic, réparation ou remplacement par artisan chauffagiste local. Devis gratuit, intervention rapide. Mathelin Plomberie Chauffage.",
     intro:
-      "Plus d'eau chaude à Ambérieu-en-Bugey ? Dans les résidences comme dans les maisons anciennes de Lagnieu, la panne de chauffe-eau est fréquente — surtout quand le ballon a plus de 10 ans. L'eau calcaire du réseau d'Ambérieu accélère l'entartrage et réduit la durée de vie des résistances.",
+      "Plus d'eau chaude à Ambérieu-en-Bugey ? Dans les résidences comme dans les maisons anciennes, la panne de chauffe-eau est fréquente — surtout quand le ballon a plus de 10 ans. L'eau calcaire du réseau d'Ambérieu accélère l'entartrage et réduit la durée de vie des résistances.",
     risques: [
       "Absence totale d'eau chaude (douche, vaisselle, ménage)",
       "Fuite au groupe de sécurité avec dégât des eaux",
@@ -301,7 +301,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
     metaDescription:
       "Fuite d'eau à Lagnieu ? Artisan plombier basé à Pérouges, intervention rapide. Recherche de fuite, réparation, devis gratuit. Appelez Mathelin Plomberie Chauffage.",
     intro:
-      "À Lagnieu, les fuites d'eau touchent aussi bien les maisons de la route de Lyon que les appartements du centre bourg. Tuyaux en cuivre vieillissants, raccords PER mal serrés ou canalisations enterrées abîmées par les racines : chaque situation nécessite un diagnostic précis avant réparation.",
+      "À Lagnieu, les fuites d'eau touchent aussi bien les maisons que les appartements du centre bourg. Tuyaux en cuivre vieillissants, raccords PER mal serrés ou canalisations enterrées abîmées par les racines : chaque situation nécessite un diagnostic précis avant réparation.",
     risques: [
       "Dégât des eaux avec infiltration dans les murs en pierre (maisons anciennes de Lagnieu)",
       "Moisissures et détérioration rapide des revêtements",
@@ -309,13 +309,13 @@ export const URGENCE_PAGES: UrgencePageData[] = [
       "Risque d'affaissement si la fuite touche une canalisation enterrée",
     ],
     solution:
-      "Depuis Pérouges, j'arrive en 15 minutes à Lagnieu. Détection par écoute ou caméra thermique, réparation immédiate quand c'est possible. Pièces courantes en stock dans le véhicule atelier. Devis clair avant tout travail important.",
+      "J'interviens à Lagnieu depuis Pérouges, rapidement, selon le degré d'urgence. Détection par écoute ou caméra thermique, réparation immédiate quand c'est possible. Pièces courantes en stock dans le véhicule atelier. Devis clair avant tout travail important.",
     cta: "Fuite d'eau à Lagnieu ? Coupez l'arrivée d'eau et appelez immédiatement.",
     faq: [
       {
         question: "Quel est le délai d'intervention pour une fuite à Lagnieu ?",
         answer:
-          "En urgence, j'arrive sous 30 minutes à Lagnieu depuis ma base de Pérouges (7 km). Pour les cas non urgents, rendez-vous sous 24-48 h.",
+          "J'interviens à Lagnieu depuis ma base de Pérouges, rapidement, selon le degré d'urgence. Appelez directement pour être pris en charge au plus vite.",
       },
       {
         question: "Comment couper l'eau en attendant le plombier à Lagnieu ?",
@@ -336,7 +336,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
     metaDescription:
       "WC bouché à Lagnieu ? Débouchage professionnel par plombier local. Furet, hydrocurage, intervention rapide. Mathelin Plomberie Chauffage – Devis gratuit.",
     intro:
-      "Un WC bouché à Lagnieu, c'est une situation courante que nous rencontrons régulièrement, aussi bien dans les pavillons le long de la route de Lyon que dans les logements du centre bourg. Lingettes, calcaire ou défaut de pente : les causes sont variées mais la solution est toujours rapide avec le bon matériel.",
+      "Un WC bouché à Lagnieu, c'est une situation courante que je rencontre régulièrement, aussi bien dans les pavillons que dans les logements du centre bourg. Lingettes, calcaire ou défaut de pente : les causes sont variées mais la solution est toujours rapide avec le bon matériel.",
     risques: [
       "Refoulement et débordement dans les pièces adjacentes",
       "Odeurs désagréables persistantes dans tout le logement",
@@ -371,7 +371,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
     metaDescription:
       "Chauffe-eau en panne à Lagnieu ? Dépannage ou remplacement par plombier local. Ballon électrique, gaz, thermodynamique. Mathelin Plomberie Chauffage – Intervention rapide.",
     intro:
-      "Plus d'eau chaude à Lagnieu ? C'est un cas fréquent que nous rencontrons dans les maisons des années 80-90 de la route de Lyon, où les ballons électriques d'origine arrivent en fin de vie. Résistance entartrée, thermostat HS ou cuve percée : un diagnostic rapide permet de décider entre réparation et remplacement.",
+      "Plus d'eau chaude à Lagnieu ? C'est un cas fréquent que je rencontre dans les maisons des années 80-90, où les ballons électriques d'origine arrivent en fin de vie. Résistance entartrée, thermostat HS ou cuve percée : un diagnostic rapide permet de décider entre réparation et remplacement.",
     risques: [
       "Absence totale d'eau chaude pour la famille",
       "Fuite au groupe de sécurité entraînant dégât des eaux",
@@ -379,7 +379,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
       "Risque de panne définitive si le ballon a plus de 10 ans",
     ],
     solution:
-      "Diagnostic complet du chauffe-eau : test du thermostat, vérification de la résistance, état du groupe de sécurité et de l'anode. Si réparable, intervention immédiate. Si remplacement nécessaire, devis transparent et pose sous 24-48 h (Atlantic, Thermor, De Dietrich en stock).",
+      "Diagnostic complet du chauffe-eau : test du thermostat, vérification de la résistance, état du groupe de sécurité et de l'anode. Si réparable, intervention immédiate. Si remplacement nécessaire, devis transparent et pose sous 24-48 h.",
     cta: "Plus d'eau chaude à Lagnieu ? Appelez pour un diagnostic rapide.",
     faq: [
       {
@@ -406,7 +406,7 @@ export const URGENCE_PAGES: UrgencePageData[] = [
     metaDescription:
       "Chaudière en panne à Lagnieu ? Chauffagiste qualifié (BP Génie Climatique), dépannage rapide toutes marques. Diagnostic, réparation. Mathelin Plomberie Chauffage.",
     intro:
-      "Une chaudière en panne à Lagnieu en plein hiver, c'est une urgence. Que ce soit une chaudière gaz murale Saunier Duval ou une chaudière au sol Frisquet, le diagnostic doit être rapide et fiable. Nous rencontrons fréquemment des pannes liées à la pression, au thermostat ou au brûleur dans les maisons du secteur.",
+      "Une chaudière en panne à Lagnieu en plein hiver, c'est une urgence. Que ce soit une chaudière gaz murale Saunier Duval ou une chaudière au sol Frisquet, le diagnostic doit être rapide et fiable. Je rencontre fréquemment des pannes liées à la pression, au thermostat ou au brûleur dans les maisons du secteur.",
     risques: [
       "Gel des canalisations si la maison reste sans chauffage",
       "Absence de chauffage et d'eau chaude sanitaire",
